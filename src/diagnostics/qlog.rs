@@ -1,4 +1,4 @@
-//! Fail-closed JSON-SEQ boundary for pinned quiche 0.30.0 / qlog 0.18.1.
+//! Fail-closed JSON-SEQ boundary for pinned quiche 0.30.2 / qlog 0.18.3.
 //! Raw bytes exist only in a fixed scratch buffer. Serde ignores unlisted fields
 //! without materializing strings, objects or arrays; persistence receives a new
 //! typed record. No HTTP/3 event, frame, CID, reason text or user data survives.

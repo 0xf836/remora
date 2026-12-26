@@ -2,3 +2,11 @@ title = "Remora secret scanning"
 
 [extend]
 useDefault = true
+
+# SHA-256 of the public certificate fixture in the quiche 0.30.2 crate.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['^dependencies/quiche\.json$']
+regexTarget = "line"
+regexes = ['^\s*"examples/cert\.key": "e60fc77960951b1f3f86fb255f71f4a844174e0d1f7be32e1e53bc0d1f213e00",\s*$']

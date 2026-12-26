@@ -240,6 +240,7 @@ fn repeated_validated_path_switches_do_not_retain_events() {
     }
     assert_eq!(p.server.quic.is_path_validated(server, second), Ok(true));
     while p.server.quic.path_event_next().is_some() {}
+    let mut next_cid = 33;
     for n in 0..100 {
         p.client
             .quic
@@ -257,6 +258,20 @@ fn repeated_validated_path_switches_do_not_retain_events() {
             None,
             "owner must consume migration events"
         );
+        // quiche retires the server's destination CID on the abandoned path.
+        // Replenish the client's advertised IDs before switching back.
+        while p.client.quic.retired_scid_next().is_some() {
+            p.client
+                .quic
+                .new_scid(
+                    &quiche::ConnectionId::from_ref(&[next_cid; 16]),
+                    u128::from(next_cid),
+                    false,
+                )
+                .unwrap();
+            next_cid += 1;
+            p.pump();
+        }
     }
 }
 

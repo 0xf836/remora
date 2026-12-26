@@ -12,9 +12,9 @@ One Rust executable provides client/server commands for authenticated CONNECT-UD
 
 ## Technical Context
 
-**Language/Version**: Rust 1.99.0, edition 2024; quiche 0.30.0 declares MSRV 1.88. Pin project toolchain and lockfile during implementation.
+**Language/Version**: Rust 1.99.0, edition 2024; quiche 0.30.2 declares MSRV 1.88. Pin project toolchain and lockfile during implementation.
 
-**Primary Dependencies**: quiche =0.30.0 with BoringSSL; Tokio 1.53.2 current-thread, socket2/libc; serde/TOML/JSON; tracing/subscriber/appender; sha2/hmac/subtle/getrandom. Optional sanitized qlog. Test-only proptest/cargo-fuzz and independent masque-go/quic-go fixture pinned in research.
+**Primary Dependencies**: quiche =0.30.2 with BoringSSL; Tokio 1.53.2 current-thread, socket2/libc; serde/TOML/JSON; tracing/subscriber/appender; sha2/hmac/subtle/getrandom. Optional sanitized qlog. Test-only proptest/cargo-fuzz and independent masque-go/quic-go fixture pinned in research.
 
 **Storage**: TOML config, private token and PEM files, optional bounded filtered diagnostic output; in-memory bounded operational state. No database or prescribed socket-quarantine/reservation state. Any additional isolation mechanism must justify bounded lifecycle/resource costs in the architecture.
 
@@ -143,7 +143,7 @@ Cancellable pending data includes application/relay queues, delayed setup work a
 
 Generated ciphertext is immutable connection-owned transport output, potentially containing several streams and control frames. It cannot be selectively recalled by dgram_purge_outgoing, and the design neither decrypts/rewrites it nor drops a mixed packet solely because one session closes. Already committed packets may finish on the same connection generation in generated order, with the original source/destination and unchanged 100 ms deadline measured from generation; closing a session cannot extend it. A peer whose receive side is already closed discards that flow's datagrams. Before the peer observes close, committed data may still arrive on the original authorized association: local close is not an instantaneous remote-delivery cutoff. Neither internal commitment nor the separate opaque external-UDP limitation permits reassignment to another session/client.
 
-On connection failure/replacement or process stop, discard that connection's unsent ciphertext and destroy its old transport state; never resubmit it on a new generation. If generated output exceeds its residence bound, fail that blocked connection rather than pretending a selective cancellation can preserve its accounting. This is a connection I/O failure, not a reason to close other streams merely for ordinary session cleanup. No additional transmission is promised once stopping begins; packets already accepted by the kernel/network cannot be recalled. Tests must distinguish uncommitted discard, committed original-association completion, kernel submission and no replay after replacement. API boundary: [quiche outgoing purge](https://docs.rs/quiche/0.30.0/quiche/struct.Connection.html#method.dgram_purge_outgoing).
+On connection failure/replacement or process stop, discard that connection's unsent ciphertext and destroy its old transport state; never resubmit it on a new generation. If generated output exceeds its residence bound, fail that blocked connection rather than pretending a selective cancellation can preserve its accounting. This is a connection I/O failure, not a reason to close other streams merely for ordinary session cleanup. No additional transmission is promised once stopping begins; packets already accepted by the kernel/network cannot be recalled. Tests must distinguish uncommitted discard, committed original-association completion, kernel submission and no replay after replacement. API boundary: [quiche outgoing purge](https://docs.rs/quiche/0.30.2/quiche/struct.Connection.html#method.dgram_purge_outgoing).
 
 ### Resource budgets and recovery
 

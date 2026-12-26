@@ -30,7 +30,7 @@ sha2 = "0.10"
 subtle = "2.6"
 time = { version = "0.3", features = ["formatting"] }
 tokio = { version = "=1.53.2", default-features = false, features = ["rt", "net", "time", "signal", "sync"] }
-quiche = "=0.30.0"
+quiche = "=0.30.2"
 
 [workspace]
 members = ["."]
@@ -62,12 +62,3 @@ path = "fuzz_targets/lifecycle.rs"
 test = false
 doc = false
 bench = false
-
-# Pinned packet-padding correction; see docs/adr/0016-quiche-minimum-payload.md.
-[patch.crates-io]
-quiche = { git = "https://github.com/0xf836/quiche", rev = "154ce1995f23efa434e72dac269f707145be2015" }
-
-# Match the production workspace's upstream subcrate pins for optional qlog.
-[patch."https://github.com/0xf836/quiche"]
-octets = { version = "=0.3.7" }
-qlog = { version = "=0.18.1" }

@@ -38,5 +38,7 @@ jobs:
             benchmarks/results/ci-fuzz/*/status
             benchmarks/results/ci-fuzz/*.txt
             benchmarks/results/ci-fuzz/inputs.sha256
+            benchmarks/results/ci-fuzz/qualification-inputs.json
+            benchmarks/results/ci-fuzz/summary.json
             benchmarks/results/ci-fuzz/quiche-provenance.json
             benchmarks/results/ci-fuzz/*/quiche-provenance.json

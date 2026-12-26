@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import shutil
 import stat
@@ -18,14 +19,22 @@ class FuzzOutputDirectory(unittest.TestCase):
         scripts.mkdir(parents=True)
         self.runner = scripts / "fuzz.sh"
         shutil.copy2(ROOT / "scripts/validate/fuzz.sh", self.runner)
-        # Stop at fixture provisioning, before toolchain/download/fuzz work.
+        tools = self.root / "bin"
+        tools.mkdir()
+        for name in ("cargo", "rustc"):
+            stub = tools / name
+            stub.write_text("#!/usr/bin/env bash\nexit 0\n")
+            stub.chmod(0o755)
+        self.env = dict(os.environ, PATH=f"{tools}{os.pathsep}{os.environ['PATH']}")
+        (scripts / "qualification_inputs.py").write_text("print('{}')\n")
+        # Stop at fixture provisioning, before running a fuzz target.
         fixtures = scripts / "fixtures.sh"
         fixtures.write_text("#!/usr/bin/env bash\nprintf 'fixture provisioning reached\\n'\nexit 73\n")
         fixtures.chmod(0o755)
 
     def run_wrapper(self, output):
         return subprocess.run(["bash", str(self.runner), "1", str(output)],
-                              cwd=self.root, text=True, capture_output=True, timeout=10)
+                              cwd=self.root, env=self.env, text=True, capture_output=True, timeout=10)
 
     def test_fresh_checkout_creates_missing_parents_and_private_output(self):
         for relative in ["benchmarks/results/ci-fuzz", "parent with spaces/results/ci-fuzz"]:

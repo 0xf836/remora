@@ -8,12 +8,13 @@ output=${2:?usage: fuzz.sh SECONDS FRESH_OUTPUT}
 mkdir -p -- "$(dirname -- "$output")"
 mkdir -m 700 -- "$output"
 output=$(realpath "$output")
-./scripts/validate/fixtures.sh --output "$output/fixtures" > "$output/fixtures.log"
-export REMORA_FUZZ_CONFIG="$output/fixtures/server.toml"
 rustc +"$REMORA_FUZZ_TOOLCHAIN" --version --verbose > "$output/toolchain.txt"
 cargo fuzz --version > "$output/cargo-fuzz.txt"
 cargo fetch --locked
 cargo fetch --locked --manifest-path fuzz/Cargo.toml
+python3 scripts/validate/qualification_inputs.py > "$output/qualification-inputs.json"
+./scripts/validate/fixtures.sh --output "$output/fixtures" > "$output/fixtures.log"
+export REMORA_FUZZ_CONFIG="$output/fixtures/server.toml"
 python3 scripts/validate/quiche_inputs.py > "$output/quiche-provenance.json"
 mapfile -t inputs < <(rg --files --hidden src fuzz/fuzz_targets fuzz/support fuzz/src dependencies | sort)
 sha256sum Cargo.toml Cargo.lock rust-toolchain.toml build.rs fuzz/Cargo.toml fuzz/Cargo.lock fuzz/build.rs "${inputs[@]}" > "$output/inputs.sha256"
@@ -28,3 +29,5 @@ for target in masque policy ancillary lifecycle; do
   python3 scripts/validate/quiche_inputs.py > "$output/$target/quiche-provenance.json"
   printf 'passed\n' > "$output/$target/status"
 done
+python3 scripts/validate/qualification_inputs.py --finish T073 \
+  --before "$output/qualification-inputs.json" > "$output/summary.json"
