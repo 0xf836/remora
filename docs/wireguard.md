@@ -4,6 +4,9 @@ WireGuard is an opaque UDP application to Remora. The operator owns peers,
 keys, routes, TUN interfaces and firewall configuration. Remora does not
 create, update or inspect private keys, install routes, or change VPN state.
 
+For a step-by-step Linux client setup using existing credentials, see the
+[Linux client guide](wireguard-client.md).
+
 ## Connect an existing peer
 
 Start with working WireGuard peers and a server listening on UDP/51820. With

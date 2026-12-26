@@ -130,7 +130,8 @@ On the client:
 
 Send application traffic to `127.0.0.1:51821` on the client. For WireGuard,
 use that address as the peer's `Endpoint`; choose the interface MTU using the
-[WireGuard guide](docs/wireguard.md). The destination service must already be
+[WireGuard guide](docs/wireguard.md) or the
+[Linux client setup guide](docs/wireguard-client.md). The destination service must already be
 running on the server.
 
 See the [operations guide](docs/operations.md) for service setup, updates and
