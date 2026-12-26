@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3](https://github.com/0xf836/remora/compare/v0.3.2...v0.3.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** replace quiche fork with upstream 0.30.2 ([4677b94](https://github.com/0xf836/remora/commit/4677b9408c26fdc5bc1f33a0a153699074e0686f))
+* **deps:** replace quiche fork with upstream 0.30.2 ([8b6edb6](https://github.com/0xf836/remora/commit/8b6edb6df62159bd2ff340c6de33903296b8da08))
+
 ## [0.3.2](https://github.com/0xf836/remora/compare/v0.3.1...v0.3.2) (2026-10-26)
 
 
