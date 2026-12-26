@@ -7,6 +7,7 @@ import json
 import platform
 import subprocess
 from pathlib import Path
+from qualification_inputs import inputs
 from quiche_inputs import input_hashes, verify
 from quiche_tests import prepare
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +48,7 @@ def main():
     out = a.output.resolve()
     provenance = verify()
     quiche_hashes = input_hashes()
+    source = inputs()
     test_manifest = prepare(out / "quiche-source")
     results = []
     commands = [
@@ -59,8 +61,8 @@ def main():
         ("quiche-tests-graph", ["cargo", "metadata", "--locked", "--format-version=1", "--manifest-path", str(test_manifest)], ROOT),
         ("audit-version", ["cargo", "audit", "--version"], ROOT),
     ]
-    for name, lock in [("production", "Cargo.lock"), ("traffic", "tools/traffic/Cargo.lock"), ("fuzz", "fuzz/Cargo.lock"), ("safety", "tools/safety/Cargo.lock"), ("quiche-tests", "dependencies/quiche-tests/Cargo.lock")]:
-        commands.append((name+"-audit", ["cargo", "audit", "--json", "--file", lock, "--db", str(out / "advisory-db")], ROOT))
+    for name, lock in [("production", "Cargo.lock"), ("traffic", "tools/traffic/Cargo.lock"), ("fuzz", "fuzz/Cargo.lock"), ("safety", "tools/safety/Cargo.lock"), ("quiche-tests", test_manifest.with_name("Cargo.lock"))]:
+        commands.append((name+"-audit", ["cargo", "audit", "--json", "--file", str(lock), "--db", str(out / "advisory-db")], ROOT))
     commands += [
         ("go-graph", ["go", "list", "-m", "-json", "all"], ROOT / "tools/interop"),
         ("go-packages", ["go", "list", "-mod=readonly", "-deps", "./..."], ROOT / "tools/interop"),
@@ -86,11 +88,15 @@ def main():
         applicability = [dict(error=str(error))]; reviewed = False
     (out / "go-applicability.json").write_text(json.dumps(applicability, indent=2)+"\n")
     pinned = (out / "rust-version.stdout").read_text().startswith("rustc 1.99.0 ")
-    locks = {s: sha(ROOT/s) for s in ["Cargo.lock", "tools/traffic/Cargo.lock", "fuzz/Cargo.lock", "tools/safety/Cargo.lock", "dependencies/quiche-tests/Cargo.lock", "tools/interop/go.mod", "tools/interop/go.sum", "tools/build/Dockerfile"]}
-    stable_quiche = input_hashes() == quiche_hashes
-    status = "passed" if pinned and reviewed and stable_quiche and all(r["exit_code"] == 0 for r in results) else "failed"
-    summary = dict(schema_version=1, status=status, architecture=platform.machine(), kernel=platform.release(),
+    locks = {s: sha(ROOT/s) for s in ["Cargo.lock", "tools/traffic/Cargo.lock", "fuzz/Cargo.lock", "tools/safety/Cargo.lock", "tools/interop/go.mod", "tools/interop/go.sum", "tools/build/Dockerfile"]}
+    locks["registry:quiche/Cargo.lock"] = sha(test_manifest.with_name("Cargo.lock"))
+    stable_quiche = (input_hashes() == quiche_hashes
+                     and locks["registry:quiche/Cargo.lock"] == quiche_hashes["registry:quiche/Cargo.lock"])
+    stable_source = inputs() == source
+    status = "passed" if pinned and reviewed and stable_quiche and stable_source and all(r["exit_code"] == 0 for r in results) else "failed"
+    summary = dict(schema_version=1, task="T075", status=status, architecture=platform.machine(), kernel=platform.release(),
         collected_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), locks=locks, checks=results,
+        production_inputs=source, production_inputs_unchanged=stable_source,
         pinned_production_toolchain=pinned, go_advisory_applicability_reviewed=reviewed, other_native_targets_qualified=False,
         quiche_source_sha256=quiche_hashes, quiche_provenance=provenance, quiche_inputs_unchanged=stable_quiche)
     (out / "summary.json").write_text(json.dumps(summary, indent=2)+"\n")

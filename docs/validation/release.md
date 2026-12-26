@@ -614,10 +614,15 @@ operator, independent-peer and externally enabled process tests and reports
 Full execution requires `--wireguard-fixture /absolute/private/fixture.json`
 and `--prerequisites /absolute/prerequisite-summary.json`. The prerequisite JSON
 must have `status: passed`, tasks T073/T074/T075 all `passed`, `production_inputs`
-equal to the runner's `inputs()` mapping, and nonempty `artifacts` mapping
-absolute retained report paths to verified SHA-256 values. The local
-`benchmarks/results/phase8-prerequisites-20261013/summary.json` is such a record.
-It binds available evidence; it does not qualify an absent platform.
+equal to the current mapping printed by
+`python3 scripts/validate/qualification_inputs.py`, and `task_reports` mapping
+each task to its runner's absolute `summary.json` path. Use the reports from
+`fuzz.sh` (T073), `safety.sh` (T074), and `dependencies.sh` (T075). Include
+each report's SHA-256 in `artifacts`, keyed by the same path. The release
+runner checks each report's task, passing status, input snapshot and digest.
+The snapshot covers the lockfiles, harnesses, fuzz seeds and runners as well
+as the production and dependency sources. Historical records without these
+runner reports require fresh prerequisite runs.
 
 Full mode runs unchanged 1800-second generic/isolation, 600-second overload,
 1000-cycle churn, network/recovery/shutdown and independently prepared

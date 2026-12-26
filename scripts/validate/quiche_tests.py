@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
-"""Test reviewed Git sources using the retained published-crate test lock."""
+"""Test the resolved registry package using its published lockfile."""
 import argparse
-import json
 from pathlib import Path
 import shutil
 import subprocess
 
-from quiche_inputs import ROOT, TEST_INPUTS, input_hashes, resolve
+from quiche_inputs import ROOT, input_hashes, resolve
 
 
 def prepare(output):
-    policy, _, checkout = resolve()
+    _, files, root = resolve()
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
-    for path in (checkout / "quiche").iterdir():
-        if path.name not in {"Cargo.toml", "Cargo.lock", "target"}:
-            (output / path.name).symlink_to(path, target_is_directory=path.is_dir())
-    for name in ["Cargo.toml", "Cargo.lock"]:
-        shutil.copy2(TEST_INPUTS / name, output / name)
-    (output / "source.json").write_text(json.dumps({"git": policy["git"], "rev": policy["rev"],
-        "test_profile": "published 0.30.0 manifest/lock with committed Git source tree"}, indent=2) + "\n")
+    for path in files.values():
+        if path.is_relative_to(root):
+            destination = output / path.relative_to(root)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, destination)
     return output / "Cargo.toml"
 
 

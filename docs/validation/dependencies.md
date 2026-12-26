@@ -1,11 +1,17 @@
-# Phase 8 dependency audit — current Git source, 2026-10-15
+# Dependency validation
+
+For the active quiche pin and verification commands, see
+[dependency maintenance](../../dependencies/README.md). The audits below apply
+to the recorded inputs.
+
+## Historical Phase 8 Git source audit — 2026-10-15
 
 **Scope update (2026-10-17):** [ADR 0024](../adr/0024-defer-arm64-release-scope.md)
 defers ARM64 outside current requirements. Older ARM64/T072 pending statements
 below are historical audit scope notes, not an active release gate.
 
-T075 is complete for the current native x86_64 Git-source build/check profile.
-Root, traffic and fuzz resolve quiche 0.30.0 from `https://github.com/0xf836/quiche`
+T075 is complete for the recorded native x86_64 Git-source build/check profile.
+Root, traffic and fuzz resolved quiche 0.30.0 from `https://github.com/0xf836/quiche`
 at full commit `154ce1995f23efa434e72dac269f707145be2015`. The migration's
 `lock-comparison.json` confirms that all other package entries, versions and
 registry checksums are identical to the preceding locks; octets 0.3.7 and
@@ -19,15 +25,6 @@ commit `edb58f5974b83eb8302332821cb6d389777aa351` (1329 advisories, updated
 recorded yanked `yoke-derive` 0.8.3 warning; no warning-free test-graph claim.
 Go applicability and native default/qlog/traffic/peer builds pass. ARM64 and
 final release acceptance are not qualified by this audit.
-
-The source verifier checks Cargo's actual pinned Git checkout and reviewed
-file hashes/symlinks. The old vendored tree is archived outside the project;
-only source provenance and reproducible library-test manifest/lock metadata
-remain in `dependencies/`. See [dependency maintenance](../../dependencies/README.md).
-Fetch dependencies before offline verification: `cargo fetch --locked`, then
-`python3 scripts/validate/quiche_inputs.py`. Other runner commands below remain
-applicable; paths to older source trees in historical evidence are preserved
-as history, not current build instructions.
 
 ## Historical registry audit — 2026-10-13
 

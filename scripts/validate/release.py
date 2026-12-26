@@ -8,16 +8,11 @@ import subprocess
 import sys
 from pathlib import Path
 from benchmark import install_termination_handler
-from quiche_inputs import input_hashes
+from qualification_inputs import TASKS, inputs
 ROOT = Path(__file__).resolve().parents[2]
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-def inputs():
-    paths = [ROOT / "Cargo.toml", ROOT / "rust-toolchain.toml", ROOT / "build.rs", ROOT / "tools/build/Dockerfile", ROOT / "Cargo.lock", ROOT / "tools/traffic/Cargo.lock", ROOT / "tools/interop/go.mod", ROOT / "tools/interop/go.sum"]
-    paths += list((ROOT / "src").rglob("*.rs"))
-    return {**{str(p.relative_to(ROOT)): sha(p) for p in sorted(paths)}, **input_hashes()}
 
 def stages(output, peer, fixture, scope):
     def stage(name, command):
@@ -60,12 +55,26 @@ def stages(output, peer, fixture, scope):
 def evidence_valid(path, source):
     try:
         d = json.loads(path.read_text())
-        if not isinstance(d, dict): return False
+        if not isinstance(d, dict):
+            return False
         artifacts = d.get("artifacts")
-        return (d.get("status") == "passed" and d.get("production_inputs") == source
-                and d.get("tasks") == {name: "passed" for name in ["T073", "T074", "T075"]}
-                and isinstance(artifacts, dict) and bool(artifacts)
-                and all(Path(name).is_absolute() and sha(Path(name)) == digest for name, digest in artifacts.items()))
+        reports = d.get("task_reports")
+        if (d.get("status") != "passed" or d.get("production_inputs") != source
+                or d.get("tasks") != dict.fromkeys(TASKS, "passed")
+                or not isinstance(artifacts, dict) or not isinstance(reports, dict)
+                or reports.keys() != set(TASKS)):
+            return False
+        for task, name in reports.items():
+            if not isinstance(name, str) or name not in artifacts or not Path(name).is_absolute():
+                return False
+            data = Path(name).read_bytes()
+            report = json.loads(data)
+            if (hashlib.sha256(data).hexdigest() != artifacts[name] or not isinstance(report, dict)
+                    or report.get("task") != task or report.get("status") != "passed"
+                    or report.get("production_inputs") != source):
+                return False
+        return all(Path(name).is_absolute() and sha(Path(name)) == digest
+                   for name, digest in artifacts.items() if name not in reports.values())
     except (OSError, ValueError, TypeError):
         return False
 

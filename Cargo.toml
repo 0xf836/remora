@@ -13,7 +13,7 @@ default = []
 qlog = ["quiche/qlog"]
 
 [dependencies]
-quiche = "=0.30.0"
+quiche = "=0.30.2"
 # Reuse quiche's TLS backend to validate in-memory PEM without reopening paths.
 boring = "=5.2.0"
 # Safe startup-only openat/UID/rlimit access; packet syscalls remain in udp.rs.
@@ -42,13 +42,3 @@ minimum-linux-version = "6.1"
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
-
-
-# Pinned packet-padding correction; see docs/adr/0016-quiche-minimum-payload.md.
-[patch.crates-io]
-quiche = { git = "https://github.com/0xf836/quiche", rev = "154ce1995f23efa434e72dac269f707145be2015" }
-
-# Keep the other upstream workspace crates on their existing registry pins.
-[patch."https://github.com/0xf836/quiche"]
-octets = { version = "=0.3.7" }
-qlog = { version = "=0.18.1" }

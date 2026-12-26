@@ -38,7 +38,7 @@ fn main() -> ExitCode {
     }
     if args.len() == 1 && args[0] == "--version" {
         println!(
-            "remora {} commit={} Rust={} quiche=0.30.0 Linux x86_64/aarch64 portable-udp",
+            "remora {} commit={} Rust={} quiche=0.30.2 Linux x86_64/aarch64 portable-udp",
             env!("CARGO_PKG_VERSION"),
             env!("REMORA_BUILD_COMMIT"),
             env!("REMORA_RUST_VERSION")

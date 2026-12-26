@@ -13,16 +13,12 @@ build compatibility, not additional qualified platforms.
 ## Pinned inputs and prerequisites
 
 - Rust **1.99.0**, edition 2024, rustfmt and Clippy: `rust-toolchain.toml`.
-- quiche **0.30.0** from the project fork, exact Git commit
-  `154ce1995f23efa434e72dac269f707145be2015`; Cargo manifests and lockfiles pin it.
-  The minimum-payload correction and upstream issue are recorded in
-  [dependency provenance](../dependencies/README.md) and
-  [ADR 0016](adr/0016-quiche-minimum-payload.md). Use the commit pin rather than
-  a moving branch. No quiche source tree is vendored into the production package.
-- Tokio **1.53.2**, boring/boring-sys **5.2.0**, other resolved versions/checksums:
-  `Cargo.lock`. BoringSSL is built from boring-sys's bundled source; host OpenSSL
-  is not the production TLS implementation. The optional upstream qlog subcrate
-  remains at registry **0.18.1** and octets at **0.3.7**.
+- quiche **0.30.2** from crates.io, with its version and checksum pinned in
+  the Cargo lockfiles. See [dependency provenance](../dependencies/README.md)
+  and [ADR 0016](adr/0016-quiche-minimum-payload.md).
+- Tokio **1.53.2**, boring/boring-sys **5.2.0**, and other resolved versions and
+  checksums are recorded in `Cargo.lock`. BoringSSL is built from boring-sys's
+  bundled source. The optional qlog subcrate is **0.18.3** and octets is **0.3.7**.
 - Linux **6.1+**, GNU target, C/C++ compiler and linker, CMake, Clang/libclang
   for bindgen, and pkg-config. Native builds need these already installed.
 - Tests/runners need Bash, Python **3.11+** standard library, OpenSSL CLI and
@@ -30,7 +26,7 @@ build compatibility, not additional qualified platforms.
   Namespace/network jobs additionally need util-linux, iproute2 and ethtool;
   [VM prerequisites](validation/local-kvm.md) and Go are separate.
 
-Cargo needs registry/Git access on the first fetch, or a populated verified
+Cargo needs registry access on the first fetch, or a populated verified
 cache. Keep the checked-in lockfiles; normal builds must not regenerate them.
 Record source revision, tool versions, lock/source hashes and binary SHA-256
 with results. A rebuild of another revision is not qualified by an old hash.
@@ -49,9 +45,10 @@ cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-targets --all-features
 ```
 
-`quiche_inputs.py` verifies the actual Cargo Git checkout, revision and source
-bytes. Do not edit that cache. Use `CARGO_NET_OFFLINE=true` only after locked
-inputs are present. Tests create isolated loopback fixtures; ordinary package
+`quiche_inputs.py` checks the registry package and checksum in each affected
+lockfile and verifies the file hashes in Cargo's resolved quiche source tree.
+Use `CARGO_NET_OFFLINE=true` after fetching the locked inputs.
+Tests create isolated loopback fixtures; ordinary package
 checks do not start VMs or change host networking. Some independent-peer tests
 are ignored until their explicitly documented prerequisites are supplied.
 A passing ordinary test suite does not imply those tests ran.
